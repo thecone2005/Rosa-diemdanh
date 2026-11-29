@@ -1,501 +1,861 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Lớp nhạc Rosa - Điểm danh</title>
+<title>Lớp nhạc Rosa</title>
 <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <style>
-  :root { --rose:#e11d74; --rose-soft:#fde7f1; --ink:#2b1d26; --muted:#7a6470; --ok:#15803d; --warn:#b45309; --bad:#dc2626; color-scheme: light; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#fff7fa; color:var(--ink); }
-  header { background:var(--rose); color:#fff; padding:14px 16px; text-align:center; }
-  header h1 { margin:0; font-size:20px; }
-  .banner { background:#fef3c7; color:#78350f; padding:12px 14px; font-size:14px; line-height:1.5; border-bottom:1px solid #fde68a; }
-  .banner b { color:#451a03; }
-  nav { display:flex; background:#fff; position:sticky; top:0; z-index:5; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  nav button { flex:1; padding:14px 8px; border:0; background:none; font-size:15px; font-weight:600; color:var(--muted); cursor:pointer; }
-  nav button.active { color:var(--rose); border-bottom:3px solid var(--rose); }
-  main { max-width:560px; margin:0 auto; padding:12px; }
-  .card { background:#fff; border-radius:16px; padding:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); margin-bottom:12px; }
-  .cam { position:relative; width:100%; aspect-ratio:3/4; background:#111; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:14px; text-align:center; padding:10px; }
-  .cam video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
-  .status { min-height:48px; margin:12px 0 8px; font-size:16px; font-weight:600; text-align:center; line-height:1.5; }
-  .status.ok { color:var(--ok); } .status.warn { color:var(--warn); } .status.bad { color:var(--bad); }
-  .nameBox { text-align:center; font-size:26px; font-weight:800; color:var(--rose); min-height:34px; margin-bottom:8px; }
-  .btn { display:block; width:100%; padding:15px; border:0; border-radius:12px; background:var(--rose); color:#fff; font-size:17px; font-weight:700; margin-top:8px; cursor:pointer; text-align:center; }
-  .btn:disabled { background:#e7b3cb; cursor:not-allowed; }
-  .btn.ghost { background:#fff; color:var(--rose); border:2px solid var(--rose); }
-  .fileBtn { display:block; width:100%; padding:13px; border:2px dashed var(--rose); border-radius:12px; color:var(--rose); font-weight:700; text-align:center; margin-top:8px; cursor:pointer; }
-  .fileBtn input { display:none; }
-  h3 { margin:0 0 8px; font-size:16px; }
-  ul { list-style:none; padding:0; margin:0; max-height:220px; overflow:auto; }
-  li { padding:8px 0; border-bottom:1px solid #f3e3ea; font-size:15px; }
-  label { display:block; font-size:14px; color:var(--muted); margin-bottom:10px; }
-  input { display:block; width:100%; margin-top:4px; padding:12px; font-size:16px; border:1px solid #e5c9d6; border-radius:10px; background:#fff; color:var(--ink); }
-  input:focus { outline:2px solid var(--rose-soft); border-color:var(--rose); }
-  #anhPreview { width:100%; border-radius:12px; margin-top:10px; display:none; }
-  .hint { font-size:13px; color:var(--muted); margin:6px 0 0; line-height:1.5; }
+  [hidden] { display:none !important; }
+  :root { --rose:#e11d74; --rose-soft:#fde7f1; --ink:#2b1d26; --muted:#7a6470; --line:#e5c9d6; --orange:#f97316; --blue:#60a5fa; --ok:#15803d; --warn:#b45309; --bad:#dc2626; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#f3e6ec; color:var(--ink); }
+  .phone { max-width:460px; margin:0 auto; background:#fff7fa; min-height:100vh; padding-bottom:28px; }
+  header { background:var(--rose); color:#fff; padding:14px 16px; text-align:center; }
+  header h1 { margin:0; font-size:19px; }
+  .banner { background:#fef3c7; color:#78350f; padding:12px 14px; font-size:14px; line-height:1.5; border-bottom:1px solid #fde68a; }
+  .tabs { display:flex; background:#fff; position:sticky; top:0; z-index:5; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .tab { flex:1; padding:13px 4px; border:0; background:none; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .tab.active { color:var(--rose); border-bottom:3px solid var(--rose); }
+  .card { background:#fff; border-radius:16px; padding:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); margin:12px; }
+  h3 { margin:0 0 10px; font-size:15px; }
+ 
+  .cam { position:relative; width:100%; aspect-ratio:3/4; background:#111; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:14px; text-align:center; padding:10px; }
+  .cam video { width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+  .icons { display:flex; gap:10px; justify-content:center; margin-top:12px; }
+  .icon-btn { flex:1; height:56px; max-width:110px; border-radius:14px; border:2px solid var(--rose); background:#fff; color:var(--rose); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; font-weight:700; padding:0 4px; text-align:center; }
+  .icon-btn svg { width:28px; height:28px; }
+  .icon-btn.primary { background:var(--rose); color:#fff; }
+  .icon-btn input { display:none; }
+  .photo { width:110px; height:110px; border-radius:50%; background:var(--rose-soft); color:var(--rose); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; margin:0 auto 6px; }
+  #prev-dk, #prev-cn { display:none; width:100%; border-radius:12px; margin-top:10px; }
+  .status { font-size:14px; text-align:center; margin:10px 0 0; line-height:1.5; min-height:20px; color:var(--muted); }
+  .status.ok { color:var(--ok); } .status.warn { color:var(--warn); } .status.bad { color:var(--bad); }
+  .nameBox { text-align:center; font-size:26px; font-weight:800; color:var(--rose); min-height:36px; margin-top:10px; }
+ 
+  label.lbl { display:block; font-size:14px; color:var(--muted); margin-bottom:10px; }
+  input.txt, select.txt { display:block; width:100%; margin-top:4px; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+  .btn { display:block; width:100%; padding:14px; border:0; border-radius:12px; background:var(--rose); color:#fff; font-size:16px; font-weight:700; cursor:pointer; margin-top:8px; text-align:center; }
+  .btn.ghost { background:#fff; color:var(--rose); border:2px solid var(--rose); }
+  .btn.small { width:auto; display:inline-block; padding:8px 12px; margin:0; font-size:14px; }
+  .btn:disabled { background:#e7b3cb; cursor:not-allowed; }
+  .hint { font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.5; }
+  .err { color:var(--bad); font-size:14px; margin:8px 0 0; }
+  ul.log { list-style:none; padding:0; margin:0; max-height:240px; overflow:auto; }
+  ul.log li { padding:8px 0; border-bottom:1px solid #f3e3ea; font-size:14px; }
+ 
+  .days { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:12px; }
+  .day { padding:10px 0; text-align:center; border:1px solid var(--line); border-radius:10px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; background:#fff; user-select:none; }
+  .day.on { background:var(--rose-soft); border-color:var(--rose); color:var(--rose); }
+  .slot-row { display:grid; grid-template-columns:40px 1fr 16px 1fr; gap:6px; align-items:center; margin-bottom:8px; }
+  .slot-row b { font-size:14px; color:var(--rose); }
+  .slot-row select { padding:10px; font-size:15px; border:1px solid var(--line); border-radius:10px; }
+ 
+  .hv { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #f1e3ea; border-radius:12px; margin-bottom:8px; cursor:pointer; background:#fff; }
+  .hv:active { background:var(--rose-soft); }
+  .avatar { width:42px; height:42px; border-radius:50%; background:var(--rose-soft); color:var(--rose); display:flex; align-items:center; justify-content:center; font-weight:700; flex:0 0 42px; }
+  .hv .t1 { font-weight:700; font-size:15px; }
+  .hv .t2 { font-size:12px; color:var(--muted); line-height:1.5; }
+  .row-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+ 
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:10; }
+  .modal.show { display:flex; }
+  .sheet { background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:14px; max-height:90vh; overflow:auto; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .close { border:0; background:none; font-size:26px; color:var(--muted); cursor:pointer; }
+  .legend { display:flex; gap:10px; font-size:12px; color:var(--muted); margin-bottom:8px; flex-wrap:wrap; }
+  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid var(--line); }
+  .lg-0::before { background:#fff; }
+  .lg-2::before { background:var(--blue); border-color:var(--blue); }
+  .lg-3::before { background:var(--orange); border-color:var(--orange); }
+  .lg-mine::before { background:#fff; border:2px solid var(--rose); }
+  .grid-wrap { overflow:auto; border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:separate; border-spacing:0; font-size:11px; }
+  th, td { border-right:1px solid #f1e3ea; border-bottom:1px solid #f1e3ea; }
+  th.dayh { position:sticky; left:0; background:#fff; z-index:2; padding:6px 8px; font-size:12px; color:var(--rose); min-width:44px; }
+  th.timeh { position:sticky; top:0; background:#fff; z-index:1; font-weight:500; color:var(--muted); padding:4px 0; width:28px; height:50px; writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; }
+  td { width:28px; height:36px; background:#fff; cursor:pointer; }
+  td.c2 { background:var(--blue); }
+  td.c3 { background:var(--orange); }
+  td.mine { box-shadow: inset 0 0 0 2px var(--rose); }
+  td.endc { cursor:default; background:#fafafa; }
+  .detail { margin-top:10px; background:#fdf6f9; border-radius:10px; padding:10px; font-size:14px; line-height:1.6; min-height:44px; }
+  .detail b { color:var(--rose); }
 </style>
 </head>
 <body>
-
+ 
 <div id="banner" class="banner" hidden>
-  <b>Bạn đang mở trong Messenger/Zalo, camera thường bị chặn.</b><br>
-  Bấm dấu ba chấm (⋯) ở góc trên bên phải, chọn <b>"Mở bằng trình duyệt"</b> hoặc <b>"Open in Chrome"</b>, rồi dùng trang đó.
+  <b>Bạn đang mở trong Messenger/Zalo, camera thường bị chặn.</b><br>
+  Bấm dấu ba chấm (⋯) góc trên bên phải, chọn <b>"Mở bằng trình duyệt"</b> hoặc <b>"Open in Chrome"</b>.
 </div>
-
+ 
 <header><h1 id="tenLop">Lớp nhạc Rosa</h1></header>
-
-<nav>
-  <button id="tabDiemDanh" class="active" onclick="showTab('diemdanh')">Điểm danh</button>
-  <button id="tabDangKy" onclick="showTab('dangky')">Đăng ký học viên</button>
+ 
+<nav class="tabs">
+  <button class="tab active" id="tab-dd" onclick="chonTab('dd')">Điểm danh</button>
+  <button class="tab" id="tab-dk" onclick="chonTab('dk')">Đăng ký học viên</button>
+  <button class="tab" id="tab-cn" onclick="chonTab('cn')">Cập nhật thông tin</button>
 </nav>
-
-<main>
-  <!-- ===== TRANG ĐIỂM DANH ===== -->
-  <section id="pageDiemDanh">
-    <div class="card">
-      <div id="camHolder" class="cam">Camera chưa bật</div>
-      <p id="trangThai" class="status">Nhấn nút bên dưới để bật camera và điểm danh</p>
-      <div id="nhanDien" class="nameBox"></div>
-      <button id="btnBat" class="btn" onclick="batDiemDanh()">Bật camera và điểm danh</button>
-      <button id="btnTat" class="btn ghost" onclick="tatDiemDanh()" style="display:none">Tắt camera</button>
-      <p class="hint">Nếu không nghe loa: kiểm tra âm lượng và tắt chế độ im lặng trên máy.</p>
-    </div>
-    <div class="card">
-      <h3>Điểm danh trong phiên này</h3>
-      <ul id="nhatKy"></ul>
-    </div>
-  </section>
-
-  <!-- ===== TRANG ĐĂNG KÝ ===== -->
-  <section id="pageDangKy" hidden>
-    <div class="card">
-      <h3>1. Ảnh khuôn mặt học viên</h3>
-      <div id="camHolder2" class="cam">Camera chưa bật</div>
-      <button class="btn ghost" onclick="batCameraDK()">Bật camera</button>
-      <button id="btnChup" class="btn" onclick="chupAnh()">Chụp ảnh</button>
-      <label class="fileBtn">
-        Hoặc chọn ảnh có sẵn từ máy
-        <input type="file" accept="image/*" onchange="chonAnhTuMay(event)">
-      </label>
-      <img id="anhPreview" alt="Ảnh học viên">
-      <p id="dkTrangThai" class="status">Đưa khuôn mặt học viên vào giữa khung, chỉ một người, đủ sáng.</p>
-    </div>
-
-    <div class="card">
-      <h3>2. Thông tin học viên</h3>
-      <form id="formDK" onsubmit="return guiDangKy(event)">
-        <label>Họ và tên *<input name="hoTen" required></label>
-        <label>Năm sinh * (4 chữ số)<input name="namSinh" inputmode="numeric" maxlength="4" required></label>
-        <label>Số điện thoại *<input name="soDienThoai" inputmode="tel" required></label>
-        <label>Địa chỉ<input name="diaChi"></label>
-        <label>Khóa học *<input name="khoaHoc" placeholder="VD: Piano sơ cấp" required></label>
-        <label>Lịch học trong tuần *<input name="lichHocTuan" placeholder="VD: Thứ 2, Thứ 4 - 18:00" required></label>
-        <label>Email phụ huynh<input name="emailPhuHuynh" type="email"></label>
-        <button id="btnGui" class="btn" type="submit" disabled>Đăng ký học viên</button>
-      </form>
-      <p class="hint">Nút Đăng ký chỉ mở sau khi đã có ảnh khuôn mặt (chụp hoặc chọn từ máy).</p>
-    </div>
-  </section>
-</main>
-
+ 
+<!-- ================= 1. ĐIỂM DANH ================= -->
+<section id="pDD">
+  <div class="card">
+    <h3>Nhận diện và điểm danh</h3>
+    <div class="cam" id="cam-dd">Camera chưa bật</div>
+    <button class="btn" id="btnBatDD" onclick="batDiemDanh()">Camera ON</button>
+    <button class="btn ghost" id="btnTatDD" onclick="tatDiemDanh()" hidden>Tắt camera</button>
+    <div class="nameBox" id="tenNhan"></div>
+    <p class="status" id="st-dd">Bật Camera ON, đưa khuôn mặt vào khung. Hệ thống sẽ tự chào và ghi điểm danh.</p>
+    <p class="hint">Nếu không nghe loa: kiểm tra âm lượng và tắt chế độ im lặng trên máy.</p>
+  </div>
+  <div class="card">
+    <h3>Điểm danh trong phiên này</h3>
+    <ul class="log" id="nhatKyDD"></ul>
+  </div>
+</section>
+ 
+<!-- ================= 2. ĐĂNG KÝ ================= -->
+<section id="pDK" hidden>
+  <div class="card">
+    <h3>1. Ảnh khuôn mặt học viên <span class="hint">(có thể bổ sung sau)</span></h3>
+    <div class="cam" id="cam-dk">Camera chưa bật</div>
+    <div class="icons" id="icons-dk"></div>
+    <img id="prev-dk" alt="Ảnh học viên">
+    <p class="status" id="st-dk">Bật Camera ON, đưa khuôn mặt vào giữa khung rồi bấm nút chụp.</p>
+  </div>
+ 
+  <div class="card">
+    <h3>2. Thông tin học viên</h3>
+    <label class="lbl">Họ và tên *<input class="txt" id="dk-ten"></label>
+    <label class="lbl">Năm sinh * (4 chữ số)<input class="txt" id="dk-namSinh" inputmode="numeric" maxlength="4"></label>
+    <label class="lbl">Số điện thoại *<input class="txt" id="dk-sdt" inputmode="tel"></label>
+    <label class="lbl">Địa chỉ<input class="txt" id="dk-diaChi"></label>
+    <label class="lbl">Khóa học *<select class="txt" id="dk-khoa" onchange="khiDoiKhoa('dk')"></select></label>
+    <label class="lbl" id="dk-khacWrap" hidden>Nhập tên lớp khác *<input class="txt" id="dk-khacTen"></label>
+ 
+    <div class="lbl" style="margin-bottom:6px">Lịch học trong tuần *</div>
+    <div class="days" id="days-dk"></div>
+    <div id="slots-dk"></div>
+    <p class="hint">Chọn ngày, rồi chọn giờ bắt đầu và giờ kết thúc (khung 30 phút, từ 8:00 đến 20:00).</p>
+    <button type="button" class="btn ghost" onclick="moKiemTra('dk')">Kiểm tra phòng học</button>
+ 
+    <label class="lbl" style="margin-top:14px">Email phụ huynh<input class="txt" id="dk-email" type="email"></label>
+    <button class="btn" id="btnDangKy" onclick="guiDangKy()">Đăng ký học viên</button>
+    <p class="status" id="st-dkgui"></p>
+  </div>
+</section>
+ 
+<!-- ================= 3. CẬP NHẬT ================= -->
+<section id="pCN" hidden>
+  <div class="card" id="boxLogin">
+    <h3>Đăng nhập quản lý</h3>
+    <label class="lbl">Mật khẩu<input class="txt" type="password" id="pw" placeholder="Nhập mật khẩu"></label>
+    <button class="btn" onclick="dangNhap()">Đăng nhập</button>
+    <p class="err" id="loiDN" hidden>Mật khẩu không đúng.</p>
+  </div>
+ 
+  <div class="card" id="boxList" hidden>
+    <div class="row-top">
+      <h3 style="margin:0">Danh sách học viên</h3>
+      <button class="btn small ghost" onclick="taiDanhSachQuanLy().catch(e => alert(e.message))">Tải lại</button>
+    </div>
+    <input class="txt" id="timKiem" placeholder="Tìm theo tên hoặc khóa học" oninput="veDanhSach()" style="margin:10px 0">
+    <div id="dsHV"></div>
+  </div>
+ 
+  <div id="boxEdit" hidden>
+    <div class="card">
+      <button class="btn ghost" style="margin-top:0" onclick="quayLai()">&larr; Danh sách học viên</button>
+      <h3 style="margin-top:12px">1. Ảnh khuôn mặt</h3>
+      <div class="photo" id="anhHienTai"></div>
+      <p class="hint" id="linkAnhCu" style="text-align:center"></p>
+      <div class="cam" id="cam-cn" hidden>Camera chưa bật</div>
+      <div class="icons" id="icons-cn"></div>
+      <img id="prev-cn" alt="Ảnh mới">
+      <p class="status" id="st-cn">Chụp ảnh mới hoặc chọn ảnh từ máy để thay ảnh cũ. Không chọn thì giữ ảnh cũ.</p>
+    </div>
+ 
+    <div class="card">
+      <h3>2. Thông tin học viên</h3>
+      <label class="lbl">Họ và tên *<input class="txt" id="cn-ten"></label>
+      <label class="lbl">Năm sinh * (4 chữ số)<input class="txt" id="cn-namSinh" inputmode="numeric" maxlength="4"></label>
+      <label class="lbl">Số điện thoại *<input class="txt" id="cn-sdt" inputmode="tel"></label>
+      <label class="lbl">Địa chỉ<input class="txt" id="cn-diaChi"></label>
+      <label class="lbl">Khóa học *<select class="txt" id="cn-khoa" onchange="khiDoiKhoa('cn')"></select></label>
+      <label class="lbl" id="cn-khacWrap" hidden>Nhập tên lớp khác *<input class="txt" id="cn-khacTen"></label>
+ 
+      <div class="lbl" style="margin-bottom:6px">Lịch học trong tuần *</div>
+      <div class="days" id="days-cn"></div>
+      <div id="slots-cn"></div>
+      <button type="button" class="btn ghost" onclick="moKiemTra('cn')">Kiểm tra phòng học</button>
+ 
+      <label class="lbl" style="margin-top:14px">Email phụ huynh<input class="txt" id="cn-email" type="email"></label>
+      <button class="btn" id="btnCapNhat" onclick="capNhat()">Cập nhật thông tin</button>
+      <p class="status" id="st-capnhat"></p>
+    </div>
+  </div>
+</section>
+ 
+<!-- ================= MODAL KIỂM TRA PHÒNG HỌC ================= -->
+<div class="modal" id="modal" onclick="if(event.target===this) dongKiemTra()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 style="margin:0">Lịch phòng học trong tuần</h3>
+      <button class="close" onclick="dongKiemTra()" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="legend">
+      <span class="lg-0">Trống</span>
+      <span class="lg-2">1 - 2 học viên</span>
+      <span class="lg-3">Từ 3 học viên</span>
+      <span class="lg-mine">Khung bạn chọn</span>
+    </div>
+    <div class="grid-wrap"><table id="bang"></table></div>
+    <div class="detail" id="chiTiet">Bấm vào một ô để xem tên học viên đã đăng ký khung giờ đó.</div>
+    <p class="hint">Cuộn ngang để xem đủ khung giờ.</p>
+  </div>
+</div>
+ 
 <script>
-  // ====== CẤU HÌNH: DÁN LINK WEB APP APPS SCRIPT (kết thúc bằng /exec) ======
-  const API_URL = 'https://script.google.com/macros/s/AKfycby9fqF0S67x2dcibbXF138ATIv5aDYUBTAaBss49Z9J9yh_W1OjZieXU-Mu7Qh3o6Iy/exec';
-
-  const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
-  const COOLDOWN_MS = 60 * 1000;      // cùng một học viên không chào lại trong 60 giây
-  const CHU_KY_MS = 250;              // tốc độ quét khuôn mặt
-
-  // ====== TRẠNG THÁI ======
-  let cfg = { tenLop: 'Lớp nhạc Rosa', nguong: 0.5 };
-  let danhSach = [];                  // [{maHV, hoTen, descriptor: Float32Array}]
-  let modelsReady = false;
-  let camStream = null;
-  let dangChay = false;
-  let loopId = 0;
-  const cooldown = {};
-  let anhDK = null;
-  let descDK = null;
-
-  // Một thẻ video duy nhất, di chuyển giữa 2 trang để chỉ mở camera một lần
-  const video = document.createElement('video');
-  video.setAttribute('playsinline', '');
-  video.setAttribute('muted', '');
-  video.muted = true;
-  video.autoplay = true;
-
-  const $ = id => document.getElementById(id);
-
-  // Messenger, Facebook, Zalo, Instagram mở link trong trình duyệt riêng, thường chặn camera
-  function dangTrongAppKhac() {
-    return /FBAN|FBAV|FB_IAB|Messenger|Zalo|Instagram/i.test(navigator.userAgent || '');
-  }
-
-  // ====== GỌI API APPS SCRIPT ======
-  // Gửi dạng text/plain để trình duyệt không cần bước kiểm tra CORS phức tạp
-  async function goiApi(action, payload) {
-    if (!API_URL || API_URL.indexOf('PASTE_') === 0) {
-      throw new Error('Chưa điền API_URL trong file index.html.');
-    }
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(Object.assign({ action: action }, payload || {}))
-    });
-    if (!res.ok) throw new Error('Máy chủ trả lỗi HTTP ' + res.status);
-    return res.json();
-  }
-
-  // ====== KHỞI ĐỘNG ======
-  window.addEventListener('load', async () => {
-    if (dangTrongAppKhac()) $('banner').hidden = false;
-    try {
-      const c = await goiApi('config');
-      cfg.tenLop = c.tenLop;
-      cfg.nguong = c.nguong;
-      $('tenLop').textContent = c.tenLop;
-    } catch (e) {
-      console.error(e);
-    }
-    taiDanhSach().catch(err => console.error(err));
-  });
-
-  async function taiDanhSach() {
-    const kq = await goiApi('descriptors');
-    if (!kq.ok) throw new Error(kq.message || 'Không tải được danh sách');
-    danhSach = kq.list.map(p => ({ maHV: p.maHV, hoTen: p.hoTen, descriptor: Float32Array.from(p.descriptor) }));
-    return danhSach.length;
-  }
-
-  // ====== TIỆN ÍCH ======
-  function setStatus(el, msg, type) {
-    el.textContent = msg;
-    el.className = 'status' + (type ? ' ' + type : '');
-  }
-  const setTrangThai = (msg, type) => setStatus($('trangThai'), msg, type);
-  const setDK = (msg, type) => setStatus($('dkTrangThai'), msg, type);
-
-  function thongBaoLoi(e) {
-    const loi = e && e.name;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      return 'Trình duyệt này không mở được camera. Hãy mở bằng Chrome (Android) hoặc Safari (iPhone).';
-    }
-    if (loi === 'NotAllowedError' || loi === 'SecurityError') {
-      if (dangTrongAppKhac()) {
-        return 'Messenger/Zalo chặn camera. Bấm dấu ⋯ góc trên phải > "Mở bằng trình duyệt" (Chrome), rồi thử lại.';
-      }
-      return 'Trình duyệt chưa cho phép dùng camera. Bấm biểu tượng ổ khóa cạnh địa chỉ web > Quyền > Camera > Cho phép, rồi tải lại trang.';
-    }
-    if (loi === 'NotFoundError') return 'Không tìm thấy camera trên máy.';
-    if (loi === 'NotReadableError') return 'Camera đang được app khác dùng. Hãy đóng app đó rồi thử lại.';
-    return (e && e.message) ? e.message : String(e);
-  }
-
-  function khoangCach(a, b) {
-    let s = 0;
-    for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; }
-    return Math.sqrt(s);
-  }
-
-  function timNguoiGanNhat(desc) {
-    let best = null, bestD = Infinity;
-    for (const p of danhSach) {
-      const d = khoangCach(desc, p.descriptor);
-      if (d < bestD) { bestD = d; best = p; }
-    }
-    return (best && bestD <= cfg.nguong) ? best : null;
-  }
-
-  // Loa tiếng Việt. Gọi trong sự kiện bấm nút để mở khóa âm thanh trên iPhone/Android.
-  function moKhoaAmThanh() {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.speak(new SpeechSynthesisUtterance(''));
-  }
-  function noi(text) {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'vi-VN';
-    u.rate = 0.95;
-    const vi = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().indexOf('vi') === 0);
-    if (vi) u.voice = vi;
-    speechSynthesis.speak(u);
-  }
-
-  // ====== CAMERA & MÔ HÌNH ======
-  async function taiModel() {
-    if (modelsReady) return;
-    if (typeof faceapi === 'undefined') throw new Error('Không tải được thư viện nhận diện (face-api.js). Kiểm tra kết nối mạng.');
-    setTrangThai('Đang tải mô hình nhận diện (lần đầu có thể mất 10-20 giây)...');
-    await Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-      faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-      faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-    ]);
-    modelsReady = true;
-  }
-
-  function detectOpts() {
-    return new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
-  }
-
-  async function batCamera(holder) {
-    holder.innerHTML = '';
-    holder.appendChild(video);
-    if (camStream && camStream.active) {
-      await video.play().catch(() => {});
-      return;
-    }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      const e = new Error('no-media'); e.name = 'NotSupportedError'; throw e;
-    }
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: false
-    });
-    video.srcObject = camStream;
-    await video.play();
-    await new Promise(r => {
-      if (video.readyState >= 2) return r();
-      video.onloadeddata = () => r();
-    });
-  }
-
-  function tatCamera() {
-    if (camStream) camStream.getTracks().forEach(t => t.stop());
-    camStream = null;
-    video.srcObject = null;
-  }
-
-  // ====== CHUYỂN TRANG ======
-  function showTab(tab) {
-    const laDiemDanh = tab === 'diemdanh';
-    $('pageDiemDanh').hidden = !laDiemDanh;
-    $('pageDangKy').hidden = laDiemDanh;
-    $('tabDiemDanh').classList.toggle('active', laDiemDanh);
-    $('tabDangKy').classList.toggle('active', !laDiemDanh);
-    dangChay = false;                       // dừng vòng nhận diện
-    if (camStream) {
-      const holder = laDiemDanh ? $('camHolder') : $('camHolder2');
-      holder.innerHTML = '';
-      holder.appendChild(video);
-    }
-    if (laDiemDanh) {
-      $('btnBat').style.display = 'block';
-      $('btnTat').style.display = 'none';
-    }
-  }
-
-  // ====== CHỨC NĂNG 2: ĐIỂM DANH ======
-  async function batDiemDanh() {
-    moKhoaAmThanh();
-    const btn = $('btnBat');
-    btn.disabled = true;
-    try {
-      await taiModel();
-      setTrangThai('Đang tải danh sách học viên...');
-      const soNguoi = await taiDanhSach();
-      await batCamera($('camHolder'));
-      dangChay = true;
-      btn.style.display = 'none';
-      $('btnTat').style.display = 'block';
-      setTrangThai(soNguoi ? 'Đưa khuôn mặt vào giữa khung hình' : 'Chưa có học viên nào trong hệ thống.', soNguoi ? '' : 'warn');
-      vongNhanDien();
-    } catch (e) {
-      console.error(e);
-      setTrangThai('Lỗi: ' + thongBaoLoi(e), 'bad');
-    } finally {
-      btn.disabled = false;
-    }
-  }
-
-  function tatDiemDanh() {
-    dangChay = false;
-    loopId++;
-    tatCamera();
-    $('camHolder').innerHTML = 'Camera chưa bật';
-    $('btnBat').style.display = 'block';
-    $('btnTat').style.display = 'none';
-    $('nhanDien').textContent = '';
-    setTrangThai('Đã tắt camera.');
-  }
-
-  async function vongNhanDien() {
-    const id = ++loopId;
-    while (dangChay && id === loopId) {
-      if (modelsReady && video.readyState >= 2) {
-        try {
-          const kq = await faceapi.detectSingleFace(video, detectOpts())
-            .withFaceLandmarks()
-            .withFaceDescriptor();
-          if (!kq) {
-            $('nhanDien').textContent = '';
-            setTrangThai('Đưa khuôn mặt vào giữa khung hình');
-          } else {
-            const nguoi = timNguoiGanNhat(kq.descriptor);
-            if (nguoi) xuLyNhanDien(nguoi);
-            else {
-              $('nhanDien').textContent = '';
-              setTrangThai('Chưa nhận ra. Nếu là học viên mới, hãy đăng ký ở tab bên cạnh.', 'warn');
-            }
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      await new Promise(r => setTimeout(r, CHU_KY_MS));
-    }
-  }
-
-  function xuLyNhanDien(p) {
-    const now = Date.now();
-    if (cooldown[p.maHV] && now - cooldown[p.maHV] < COOLDOWN_MS) {
-      $('nhanDien').textContent = p.hoTen;
-      return;
-    }
-    cooldown[p.maHV] = now;
-    $('nhanDien').textContent = p.hoTen;
-    noi('Chào mừng ' + p.hoTen + ' tới ' + cfg.tenLop);
-    setTrangThai('Đang ghi nhận điểm danh...');
-
-    goiApi('attendance', { maHV: p.maHV })
-      .then(kq => hienKetQuaDiemDanh(kq))
-      .catch(err => {
-        delete cooldown[p.maHV];
-        setTrangThai('Lỗi kết nối: ' + err.message, 'bad');
-      });
-  }
-
-  function hienKetQuaDiemDanh(kq) {
-    if (!kq.ok) { setTrangThai(kq.message, 'bad'); return; }
-    if (kq.daDiemDanh) {
-      setTrangThai(kq.hoTen + ' đã được điểm danh hôm nay (' + kq.soBuoi + '/' + kq.soBuoiQuyDinh + ' buổi).', 'warn');
-      return;
-    }
-    let msg = 'Đã điểm danh: ' + kq.hoTen + ' (buổi ' + kq.soBuoi + '/' + kq.soBuoiQuyDinh + ')';
-    if (kq.daGuiHocPhi) msg += '. Đã gửi email thông báo đóng học phí.';
-    setTrangThai(msg, 'ok');
-    const li = document.createElement('li');
-    li.textContent = new Date().toLocaleTimeString('vi-VN') + ' - ' + kq.hoTen;
-    $('nhatKy').prepend(li);
-  }
-
-  // ====== CHỨC NĂNG 1: ĐĂNG KÝ ======
-  async function batCameraDK() {
-    try {
-      await taiModel();
-      await batCamera($('camHolder2'));
-      setDK('Camera đã bật. Đưa khuôn mặt học viên vào giữa khung rồi bấm Chụp ảnh.');
-    } catch (e) {
-      console.error(e);
-      setDK('Lỗi: ' + thongBaoLoi(e), 'bad');
-    }
-  }
-
-  function apDungAnh(canvas, faces) {
-    anhDK = canvas.toDataURL('image/jpeg', 0.8);
-    descDK = Array.from(faces[0].descriptor);
-    $('anhPreview').src = anhDK;
-    $('anhPreview').style.display = 'block';
-    $('btnGui').disabled = false;
-    setDK('Đã có ảnh khuôn mặt. Điền thông tin rồi bấm Đăng ký học viên.', 'ok');
-  }
-
-  async function chupAnh() {
-    try {
-      await taiModel();
-      if (!camStream) await batCamera($('camHolder2'));
-      else { $('camHolder2').innerHTML = ''; $('camHolder2').appendChild(video); }
-
-      const faces = await faceapi.detectAllFaces(video, detectOpts())
-        .withFaceLandmarks()
-        .withFaceDescriptors();
-      if (faces.length !== 1) {
-        setDK(faces.length === 0
-          ? 'Không thấy khuôn mặt. Hãy nhìn thẳng vào camera, đủ sáng.'
-          : 'Có ' + faces.length + ' khuôn mặt. Chỉ để một học viên trong khung.', 'bad');
-        return;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      apDungAnh(canvas, faces);
-    } catch (e) {
-      console.error(e);
-      setDK('Lỗi: ' + thongBaoLoi(e), 'bad');
-    }
-  }
-
-  // Phương án dự phòng khi camera bị chặn: chọn ảnh có sẵn từ máy
-  async function chonAnhTuMay(ev) {
-    const file = ev.target.files && ev.target.files[0];
-    if (!file) return;
-    try {
-      setDK('Đang xử lý ảnh...');
-      await taiModel();
-      const img = new Image();
-      img.src = URL.createObjectURL(file);
-      await img.decode();
-      const faces = await faceapi.detectAllFaces(img, detectOpts())
-        .withFaceLandmarks()
-        .withFaceDescriptors();
-      if (faces.length !== 1) {
-        setDK(faces.length === 0
-          ? 'Ảnh không có khuôn mặt rõ ràng. Hãy chọn ảnh khác.'
-          : 'Ảnh có ' + faces.length + ' khuôn mặt. Hãy chọn ảnh chỉ có một người.', 'bad');
-        return;
-      }
-      const scale = Math.min(1, 640 / img.naturalWidth);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.naturalWidth * scale);
-      canvas.height = Math.round(img.naturalHeight * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      apDungAnh(canvas, faces);
-    } catch (e) {
-      console.error(e);
-      setDK('Lỗi xử lý ảnh: ' + thongBaoLoi(e), 'bad');
-    } finally {
-      ev.target.value = '';
-    }
-  }
-
-  function guiDangKy(e) {
-    e.preventDefault();
-    if (!anhDK || !descDK) { setDK('Bạn chưa có ảnh khuôn mặt.', 'bad'); return false; }
-
-    const data = {};
-    new FormData($('formDK')).forEach((v, k) => { data[k] = String(v).trim(); });
-
-    if (!/^\d{4}$/.test(data.namSinh)) { setDK('Năm sinh phải gồm 4 chữ số.', 'bad'); return false; }
-    if (!/^[0-9+\s]{9,15}$/.test(data.soDienThoai)) { setDK('Số điện thoại không hợp lệ.', 'bad'); return false; }
-
-    $('btnGui').disabled = true;
-    setDK('Đang lưu hồ sơ...');
-    goiApi('register', { form: data, image: anhDK, descriptor: descDK })
-      .then(kq => {
-        if (!kq.ok) {
-          $('btnGui').disabled = false;
-          setDK(kq.message, 'bad');
-          return;
-        }
-        setDK('Đăng ký thành công: ' + kq.hoTen + ' (mã ' + kq.maHV + ').', 'ok');
-        $('formDK').reset();
-        anhDK = null;
-        descDK = null;
-        $('anhPreview').style.display = 'none';
-        $('btnGui').disabled = true;
-        taiDanhSach().catch(err => console.error(err));
-      })
-      .catch(err => {
-        $('btnGui').disabled = false;
-        setDK('Lỗi kết nối: ' + err.message, 'bad');
-      });
-    return false;
-  }
+  // ============ CẤU HÌNH: DÁN LINK APPS SCRIPT (/exec) ============
+  const API_URL = 'https://script.google.com/macros/library/d/1VpWsfzRPVnxe5AH6AFxOJwGpO_limLRt3OMQ3q-p7J05ydL4BwV2s6aI/4';
+ 
+  const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
+  const COOLDOWN_MS = 60 * 1000;     // cùng một học viên không chào lại trong 60 giây
+  const CHU_KY_MS = 250;
+  const CACHE_PHONG_MS = 60 * 1000;
+ 
+  const NGAY = ['T2','T3','T4','T5','T6','T7','CN'];
+  const MOC = [];
+  for (let m = 480; m <= 1200; m += 30) MOC.push(m);     // 8:00 .. 20:00
+  const O_TRONG = MOC.slice(0, -1);                        // 24 ô: 8:00 .. 19:30
+ 
+  const SVG_SHUTTER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  const SVG_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+ 
+  // ============ TRẠNG THÁI ============
+  let cfg = { tenLop: 'Lớp nhạc Rosa', nguong: 0.5, courses: [] };
+  let danhSach = [];                 // vector khuôn mặt để điểm danh
+  let modelsReady = false;
+  let camStream = null;
+  let dangChay = false;
+  let loopId = 0;
+  const cooldown = {};
+  let adminPw = '';                  // chỉ giữ trong bộ nhớ, không lưu vào localStorage
+  let quanLyList = [];
+  let maHVDangSua = null;
+  let roomCache = null;
+  const ST = {
+    dk: { anh: null, desc: null, chon: {} },
+    cn: { anh: null, desc: null, chon: {} }
+  };
+ 
+  const video = document.createElement('video');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('muted', '');
+  video.muted = true;
+  video.autoplay = true;
+ 
+  const $ = id => document.getElementById(id);
+  const gio = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const phut = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+ 
+  function dangTrongAppKhac() {
+    return /FBAN|FBAV|FB_IAB|Messenger|Zalo|Instagram/i.test(navigator.userAgent || '');
+  }
+ 
+  // ============ GỌI API APPS SCRIPT ============
+  // Gửi text/plain để tránh bước kiểm tra CORS phức tạp
+  async function goiApi(action, payload) {
+    if (!API_URL || API_URL.indexOf('PASTE_') === 0) throw new Error('Chưa điền API_URL trong file index.html.');
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+    });
+    if (!res.ok) throw new Error('Máy chủ trả lỗi HTTP ' + res.status);
+    return res.json();
+  }
+ 
+  // ============ KHỞI ĐỘNG ============
+  window.addEventListener('load', async () => {
+    if (dangTrongAppKhac()) $('banner').hidden = false;
+    $('icons-dk').innerHTML = iconsHTML('dk');
+    $('icons-cn').innerHTML = iconsHTML('cn');
+    veNgay('dk'); veKhungGio('dk');
+    veNgay('cn'); veKhungGio('cn');
+    try {
+      const c = await goiApi('config');
+      cfg.tenLop = c.tenLop;
+      cfg.nguong = c.nguong;
+      cfg.courses = c.courses;
+      $('tenLop').textContent = c.tenLop;
+      fillCourses('dk', '');
+      fillCourses('cn', '');
+    } catch (e) {
+      console.error(e);
+    }
+    taiDanhSach().catch(err => console.error(err));
+  });
+ 
+  function iconsHTML(k) {
+    return `<button type="button" class="icon-btn" onclick="bamCamera('${k}')">Camera ON</button>
+      <button type="button" class="icon-btn primary" onclick="chupAnh('${k}')" title="Chụp ảnh" aria-label="Chụp ảnh">${SVG_SHUTTER}</button>
+      <label class="icon-btn" title="Chọn ảnh có sẵn từ máy" aria-label="Chọn ảnh có sẵn từ máy">${SVG_IMG}<input type="file" accept="image/*" onchange="chonAnhTuMay('${k}', event)"></label>`;
+  }
+ 
+  async function taiDanhSach() {
+    const kq = await goiApi('descriptors');
+    if (!kq.ok) throw new Error(kq.message || 'Không tải được danh sách');
+    danhSach = kq.list.map(p => ({ maHV: p.maHV, hoTen: p.hoTen, descriptor: Float32Array.from(p.descriptor) }));
+    return danhSach.length;
+  }
+ 
+  // ============ CHUYỂN TAB ============
+  function chonTab(t) {
+    const trang = { dd: 'pDD', dk: 'pDK', cn: 'pCN' };
+    if (t !== 'dd') dungNhanDien();
+    Object.keys(trang).forEach(x => {
+      $(trang[x]).hidden = x !== t;
+      $('tab-' + x).classList.toggle('active', x === t);
+    });
+  }
+ 
+  // ============ KHÓA HỌC ============
+  function fillCourses(p, sel) {
+    const nhoms = {};
+    cfg.courses.forEach(c => { (nhoms[c.nhom] = nhoms[c.nhom] || []).push(c.ten); });
+    let h = '<option value="">-- Chọn khóa học --</option>';
+    Object.keys(nhoms).forEach(g => {
+      h += `<optgroup label="${esc(g)}">` +
+        nhoms[g].map(t => `<option value="${esc(t)}" ${t === sel ? 'selected' : ''}>${esc(t)}</option>`).join('') +
+        '</optgroup>';
+    });
+    h += `<option value="__khac" ${sel === '__khac' ? 'selected' : ''}>Lớp khác</option>`;
+    $(p + '-khoa').innerHTML = h;
+    khiDoiKhoa(p);
+  }
+ 
+  function khiDoiKhoa(p) {
+    $(p + '-khacWrap').hidden = $(p + '-khoa').value !== '__khac';
+  }
+ 
+  function khoaDaChon(p) {
+    const v = $(p + '-khoa').value;
+    return v === '__khac' ? $(p + '-khacTen').value.trim() : v;
+  }
+ 
+  // ============ LỊCH HỌC (dùng chung cho đăng ký và cập nhật) ============
+  function veNgay(k) {
+    $('days-' + k).innerHTML = NGAY.map(d =>
+      `<div class="day ${ST[k].chon[d] ? 'on' : ''}" onclick="bamNgay('${k}','${d}')">${d}</div>`).join('');
+  }
+ 
+  function bamNgay(k, d) {
+    if (ST[k].chon[d]) delete ST[k].chon[d];
+    else ST[k].chon[d] = { bd: '09:00', kt: '10:00' };
+    veNgay(k);
+    veKhungGio(k);
+  }
+ 
+  function veKhungGio(k) {
+    $('slots-' + k).innerHTML = NGAY.filter(d => ST[k].chon[d]).map(d => {
+      const c = ST[k].chon[d];
+      const opBd = O_TRONG.map(m => `<option value="${gio(m)}" ${gio(m) === c.bd ? 'selected' : ''}>${gio(m)}</option>`).join('');
+      const opKt = MOC.slice(1).map(m => `<option value="${gio(m)}" ${gio(m) === c.kt ? 'selected' : ''}>${gio(m)}</option>`).join('');
+      return `<div class="slot-row"><b>${d}</b>
+        <select onchange="doiGio('${k}','${d}','bd',this.value)">${opBd}</select><span>–</span>
+        <select onchange="doiGio('${k}','${d}','kt',this.value)">${opKt}</select></div>`;
+    }).join('');
+  }
+ 
+  function doiGio(k, d, loai, v) { ST[k].chon[d][loai] = v; }
+ 
+  function setLich(k, lich) {
+    ST[k].chon = {};
+    Object.keys(lich || {}).forEach(d => { ST[k].chon[d] = { bd: lich[d].bd, kt: lich[d].kt }; });
+    veNgay(k);
+    veKhungGio(k);
+  }
+ 
+  // ============ CAMERA ============
+  async function batCamera(k) {
+    const holder = $('cam-' + k);
+    holder.hidden = false;
+    holder.innerHTML = '';
+    holder.appendChild(video);
+    if (camStream && camStream.active) { await video.play().catch(() => {}); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const e = new Error('no-media'); e.name = 'NotSupportedError'; throw e;
+    }
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: false
+    });
+    video.srcObject = camStream;
+    await video.play();
+    await new Promise(r => { if (video.readyState >= 2) return r(); video.onloadeddata = () => r(); });
+  }
+ 
+  function tatCamera() {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+    video.srcObject = null;
+  }
+ 
+  function thongBaoLoi(e) {
+    const loi = e && e.name;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return 'Trình duyệt này không mở được camera. Hãy mở bằng Chrome (Android) hoặc Safari (iPhone).';
+    }
+    if (loi === 'NotAllowedError' || loi === 'SecurityError') {
+      if (dangTrongAppKhac()) return 'Messenger/Zalo chặn camera. Bấm ⋯ góc trên phải > "Mở bằng trình duyệt", rồi thử lại.';
+      return 'Trình duyệt chưa cho phép dùng camera. Bấm biểu tượng ổ khóa cạnh địa chỉ web > Quyền > Camera > Cho phép, rồi tải lại trang.';
+    }
+    if (loi === 'NotFoundError') return 'Không tìm thấy camera trên máy.';
+    if (loi === 'NotReadableError') return 'Camera đang được app khác dùng. Hãy đóng app đó rồi thử lại.';
+    return (e && e.message) ? e.message : String(e);
+  }
+ 
+  async function taiModel() {
+    if (modelsReady) return;
+    if (typeof faceapi === 'undefined') throw new Error('Không tải được thư viện nhận diện. Kiểm tra kết nối mạng.');
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+      faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+      faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+    ]);
+    modelsReady = true;
+  }
+ 
+  function detectOpts() {
+    return new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
+  }
+ 
+  // ============ CHỤP / CHỌN ẢNH (dùng chung cho đăng ký và cập nhật) ============
+  async function bamCamera(k) {
+    try {
+      await taiModel();
+      await batCamera(k);
+      setSt(k, 'Camera đã bật. Đưa khuôn mặt vào giữa khung rồi bấm nút chụp.');
+    } catch (e) {
+      console.error(e);
+      setSt(k, 'Lỗi: ' + thongBaoLoi(e), 'bad');
+    }
+  }
+ 
+  function setSt(k, msg, type) {
+    const el = $('st-' + k);
+    el.textContent = msg;
+    el.className = 'status' + (type ? ' ' + type : '');
+  }
+ 
+  function apDungAnh(k, canvas, faces) {
+    ST[k].anh = canvas.toDataURL('image/jpeg', 0.8);
+    ST[k].desc = Array.from(faces[0].descriptor);
+    $('prev-' + k).src = ST[k].anh;
+    $('prev-' + k).style.display = 'block';
+    setSt(k, 'Đã có ảnh khuôn mặt mới.', 'ok');
+  }
+ 
+  async function chupAnh(k) {
+    try {
+      await taiModel();
+      if (!camStream) await batCamera(k);
+      else { const h = $('cam-' + k); h.hidden = false; h.innerHTML = ''; h.appendChild(video); }
+      const faces = await faceapi.detectAllFaces(video, detectOpts()).withFaceLandmarks().withFaceDescriptors();
+      if (faces.length !== 1) {
+        setSt(k, faces.length === 0
+          ? 'Không thấy khuôn mặt. Hãy nhìn thẳng vào camera, đủ sáng.'
+          : 'Có ' + faces.length + ' khuôn mặt. Chỉ để một học viên trong khung.', 'bad');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      apDungAnh(k, canvas, faces);
+    } catch (e) {
+      console.error(e);
+      setSt(k, 'Lỗi: ' + thongBaoLoi(e), 'bad');
+    }
+  }
+ 
+  async function chonAnhTuMay(k, ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      setSt(k, 'Đang xử lý ảnh...');
+      await taiModel();
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      await img.decode();
+      const faces = await faceapi.detectAllFaces(img, detectOpts()).withFaceLandmarks().withFaceDescriptors();
+      if (faces.length !== 1) {
+        setSt(k, faces.length === 0
+          ? 'Ảnh không có khuôn mặt rõ ràng. Hãy chọn ảnh khác.'
+          : 'Ảnh có ' + faces.length + ' khuôn mặt. Hãy chọn ảnh chỉ có một người.', 'bad');
+        return;
+      }
+      const scale = Math.min(1, 640 / img.naturalWidth);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      apDungAnh(k, canvas, faces);
+    } catch (e) {
+      console.error(e);
+      setSt(k, 'Lỗi xử lý ảnh: ' + thongBaoLoi(e), 'bad');
+    } finally {
+      ev.target.value = '';
+    }
+  }
+ 
+  // ============ CHỨC NĂNG 1: ĐIỂM DANH ============
+  async function batDiemDanh() {
+    if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+    $('btnBatDD').disabled = true;
+    try {
+      await taiModel();
+      setDD('Đang tải danh sách học viên...');
+      const soNguoi = await taiDanhSach();
+      await batCamera('dd');
+      dangChay = true;
+      $('btnBatDD').hidden = true;
+      $('btnTatDD').hidden = false;
+      setDD(soNguoi ? 'Đưa khuôn mặt vào giữa khung hình' : 'Chưa có học viên nào trong hệ thống.', soNguoi ? '' : 'warn');
+      vongNhanDien();
+    } catch (e) {
+      console.error(e);
+      setDD('Lỗi: ' + thongBaoLoi(e), 'bad');
+    } finally {
+      $('btnBatDD').disabled = false;
+    }
+  }
+ 
+  function setDD(msg, type) {
+    const el = $('st-dd');
+    el.textContent = msg;
+    el.className = 'status' + (type ? ' ' + type : '');
+  }
+ 
+  function dungNhanDien() {
+    dangChay = false;
+    loopId++;
+  }
+ 
+  function tatDiemDanh() {
+    dungNhanDien();
+    tatCamera();
+    $('cam-dd').innerHTML = 'Camera chưa bật';
+    $('btnBatDD').hidden = false;
+    $('btnTatDD').hidden = true;
+    $('tenNhan').textContent = '';
+    setDD('Đã tắt camera.');
+  }
+ 
+  async function vongNhanDien() {
+    const id = ++loopId;
+    while (dangChay && id === loopId) {
+      if (modelsReady && video.readyState >= 2) {
+        try {
+          const kq = await faceapi.detectSingleFace(video, detectOpts()).withFaceLandmarks().withFaceDescriptor();
+          if (!kq) {
+            $('tenNhan').textContent = '';
+            setDD('Đưa khuôn mặt vào giữa khung hình');
+          } else {
+            const nguoi = timNguoiGanNhat(kq.descriptor);
+            if (nguoi) xuLyNhanDien(nguoi);
+            else {
+              $('tenNhan').textContent = '';
+              setDD('Chưa nhận ra. Nếu là học viên mới, hãy đăng ký ở tab bên cạnh.', 'warn');
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      }
+      await new Promise(r => setTimeout(r, CHU_KY_MS));
+    }
+  }
+ 
+  function khoangCach(a, b) {
+    let s = 0;
+    for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; }
+    return Math.sqrt(s);
+  }
+ 
+  function timNguoiGanNhat(desc) {
+    let best = null, bestD = Infinity;
+    for (const p of danhSach) {
+      const d = khoangCach(desc, p.descriptor);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return (best && bestD <= cfg.nguong) ? best : null;
+  }
+ 
+  function noi(text) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'vi-VN';
+    u.rate = 0.95;
+    const vi = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().indexOf('vi') === 0);
+    if (vi) u.voice = vi;
+    speechSynthesis.speak(u);
+  }
+ 
+  function xuLyNhanDien(p) {
+    $('tenNhan').textContent = p.hoTen;
+    const now = Date.now();
+    if (cooldown[p.maHV] && now - cooldown[p.maHV] < COOLDOWN_MS) return;
+    cooldown[p.maHV] = now;
+    noi('Chào mừng ' + p.hoTen + ' tới ' + cfg.tenLop);
+    setDD('Đang ghi nhận điểm danh...');
+    goiApi('attendance', { maHV: p.maHV })
+      .then(kq => hienKetQuaDiemDanh(kq))
+      .catch(err => {
+        delete cooldown[p.maHV];
+        setDD('Lỗi kết nối: ' + err.message, 'bad');
+      });
+  }
+ 
+  function hienKetQuaDiemDanh(kq) {
+    if (!kq.ok) { setDD(kq.message, 'bad'); return; }
+    if (kq.daDiemDanh) {
+      setDD(kq.hoTen + ' đã được điểm danh hôm nay (' + kq.soBuoi + '/' + kq.soBuoiQuyDinh + ' buổi).', 'warn');
+      return;
+    }
+    let msg = 'Đã điểm danh: ' + kq.hoTen + ' (buổi ' + kq.soBuoi + '/' + kq.soBuoiQuyDinh + ')';
+    if (kq.daGuiHocPhi) msg += '. Đã gửi email thông báo đóng học phí.';
+    setDD(msg, 'ok');
+    const li = document.createElement('li');
+    li.textContent = new Date().toLocaleTimeString('vi-VN') + ' - ' + kq.hoTen;
+    $('nhatKyDD').prepend(li);
+  }
+ 
+  // ============ CHỨC NĂNG 2: ĐĂNG KÝ ============
+  function docForm(p) {
+    return {
+      hoTen: $(p + '-ten').value.trim(),
+      namSinh: $(p + '-namSinh').value.trim(),
+      soDienThoai: $(p + '-sdt').value.trim(),
+      diaChi: $(p + '-diaChi').value.trim(),
+      khoaHoc: khoaDaChon(p),
+      emailPhuHuynh: $(p + '-email').value.trim()
+    };
+  }
+ 
+  function coLoiBatBuoc(f) {
+    return !f.hoTen || !f.namSinh || !f.soDienThoai || !f.khoaHoc;
+  }
+ 
+  async function guiDangKy() {
+    const f = docForm('dk');
+    if (coLoiBatBuoc(f)) {
+      $('st-dkgui').textContent = 'Vui lòng nhập đủ các ô có dấu *.';
+      $('st-dkgui').className = 'status bad';
+      return;
+    }
+    $('btnDangKy').disabled = true;
+    $('st-dkgui').textContent = 'Đang lưu hồ sơ...';
+    $('st-dkgui').className = 'status';
+    try {
+      const kq = await goiApi('register', { form: f, lich: ST.dk.chon, image: ST.dk.anh, descriptor: ST.dk.desc });
+      if (!kq.ok) {
+        $('st-dkgui').textContent = kq.message;
+        $('st-dkgui').className = 'status bad';
+        return;
+      }
+      $('st-dkgui').textContent = 'Đăng ký thành công: ' + kq.hoTen + ' (mã ' + kq.maHV + ').';
+      $('st-dkgui').className = 'status ok';
+      ['dk-ten', 'dk-namSinh', 'dk-sdt', 'dk-diaChi', 'dk-khacTen', 'dk-email'].forEach(id => { $(id).value = ''; });
+      fillCourses('dk', '');
+      ST.dk.anh = null;
+      ST.dk.desc = null;
+      ST.dk.chon = {};
+      $('prev-dk').style.display = 'none';
+      veNgay('dk');
+      veKhungGio('dk');
+      roomCache = null;
+      taiDanhSach().catch(err => console.error(err));
+    } catch (err) {
+      $('st-dkgui').textContent = 'Lỗi kết nối: ' + err.message;
+      $('st-dkgui').className = 'status bad';
+    } finally {
+      $('btnDangKy').disabled = false;
+    }
+  }
+ 
+  // ============ KIỂM TRA PHÒNG HỌC ============
+  async function moKiemTra(k) {
+    $('modal').classList.add('show');
+    $('bang').innerHTML = '';
+    $('chiTiet').textContent = 'Đang tải lịch phòng...';
+    try {
+      if (!roomCache || Date.now() - roomCache.t > CACHE_PHONG_MS) {
+        const kq = await goiApi('roomSchedule');
+        if (!kq.ok) throw new Error(kq.message);
+        roomCache = { t: Date.now(), list: kq.list };
+      }
+      veBang(k);
+      $('chiTiet').textContent = 'Bấm vào một ô để xem tên học viên đã đăng ký khung giờ đó.';
+    } catch (e) {
+      $('chiTiet').textContent = 'Lỗi tải lịch: ' + e.message;
+    }
+  }
+ 
+  function hocVienTai(d, m) {
+    const list = roomCache ? roomCache.list : [];
+    return list.filter(hv => hv.lich[d] && phut(hv.lich[d].bd) <= m && m < phut(hv.lich[d].kt));
+  }
+ 
+  function veBang(k) {
+    const mine = ST[k].chon;
+    let h = '<thead><tr><th class="dayh"></th>';
+    O_TRONG.forEach(m => { h += `<th class="timeh">${gio(m)}</th>`; });
+    h += '<th class="timeh">20:00</th></tr></thead><tbody>';
+    NGAY.forEach(d => {
+      h += `<tr><th class="dayh">${d}</th>`;
+      O_TRONG.forEach(m => {
+        const n = hocVienTai(d, m).length;
+        const cls = n >= 3 ? 'c3' : (n >= 1 ? 'c2' : '');
+        const isMine = mine[d] && m >= phut(mine[d].bd) && m < phut(mine[d].kt);
+        h += `<td class="${cls} ${isMine ? 'mine' : ''}" onclick="xemO('${d}',${m})"></td>`;
+      });
+      h += '<td class="endc"></td></tr>';
+    });
+    h += '</tbody>';
+    $('bang').innerHTML = h;
+  }
+ 
+  function xemO(d, m) {
+    const ds = hocVienTai(d, m);
+    const khung = d + ' ' + gio(m) + ' - ' + gio(m + 30);
+    if (!ds.length) { $('chiTiet').innerHTML = '<b>' + khung + '</b><br>Chưa có học viên đăng ký.'; return; }
+    $('chiTiet').innerHTML = '<b>' + khung + '</b> (' + ds.length + ' học viên)<br>' +
+      ds.map(x => '• ' + esc(x.hoTen) + ' - ' + esc(x.khoaHoc)).join('<br>');
+  }
+ 
+  function dongKiemTra() {
+    $('modal').classList.remove('show');
+  }
+ 
+  // ============ CHỨC NĂNG 3: CẬP NHẬT (có mật khẩu) ============
+  async function dangNhap() {
+    const pw = $('pw').value;
+    $('loiDN').hidden = true;
+    try {
+      const kq = await goiApi('login', { pw: pw });
+      if (!kq.ok) { $('loiDN').hidden = false; return; }
+      adminPw = pw;
+      $('boxLogin').hidden = true;
+      $('boxList').hidden = false;
+      await taiDanhSachQuanLy();
+    } catch (e) {
+      $('loiDN').textContent = 'Lỗi kết nối: ' + e.message;
+      $('loiDN').hidden = false;
+    }
+  }
+ 
+  async function taiDanhSachQuanLy() {
+    const kq = await goiApi('listStudents', { pw: adminPw });
+    if (!kq.ok) {
+      $('dsHV').innerHTML = '<p class="err">' + esc(kq.message) + '</p>';
+      return;
+    }
+    quanLyList = kq.list;
+    veDanhSach();
+  }
+ 
+  function lichText(lich) {
+    const s = NGAY.filter(d => lich[d]).map(d => d + ' ' + lich[d].bd + '-' + lich[d].kt).join(', ');
+    return s || 'Chưa có lịch';
+  }
+ 
+  function veDanhSach() {
+    const q = $('timKiem').value.trim().toLowerCase();
+    const ds = quanLyList.filter(hv => !q || hv.hoTen.toLowerCase().includes(q) || hv.khoaHoc.toLowerCase().includes(q));
+    $('dsHV').innerHTML = ds.map(hv => {
+      const ten = hv.hoTen.trim();
+      const chuCai = ten.split(' ').slice(-1)[0].charAt(0) || '?';
+      return `<div class="hv" onclick="moSua('${esc(hv.maHV)}')">
+        <div class="avatar">${esc(chuCai)}</div>
+        <div>
+          <div class="t1">${esc(hv.hoTen)} <span style="font-weight:400;color:var(--muted)">(${esc(hv.namSinh)})</span></div>
+          <div class="t2">${esc(hv.khoaHoc)}<br>${esc(lichText(hv.lich))}${hv.coAnh ? '' : '<br><i>Chưa có ảnh khuôn mặt</i>'}</div>
+        </div>
+      </div>`;
+    }).join('') || '<p class="hint">Không có học viên phù hợp.</p>';
+  }
+ 
+  function moSua(maHV) {
+    const hv = quanLyList.find(x => x.maHV === maHV);
+    if (!hv) return;
+    maHVDangSua = maHV;
+    ST.cn.anh = null;
+    ST.cn.desc = null;
+    $('prev-cn').style.display = 'none';
+    $('cam-cn').hidden = true;
+    $('anhHienTai').textContent = (hv.hoTen.trim().split(' ').slice(-1)[0].charAt(0) || '?');
+    $('linkAnhCu').innerHTML = hv.linkAnh
+      ? '<a href="' + esc(hv.linkAnh) + '" target="_blank" rel="noopener">Mở ảnh hiện tại trong Drive</a>'
+      : 'Học viên chưa có ảnh khuôn mặt';
+    $('cn-ten').value = hv.hoTen;
+    $('cn-namSinh').value = hv.namSinh;
+    $('cn-sdt').value = hv.sdt;
+    $('cn-diaChi').value = hv.diaChi;
+    $('cn-email').value = hv.email;
+    const coTrongDanhSach = cfg.courses.some(c => c.ten === hv.khoaHoc);
+    fillCourses('cn', coTrongDanhSach ? hv.khoaHoc : '__khac');
+    $('cn-khacTen').value = coTrongDanhSach ? '' : hv.khoaHoc;
+    setLich('cn', hv.lich);
+    setSt('cn', 'Chụp ảnh mới hoặc chọn ảnh từ máy để thay ảnh cũ. Không chọn thì giữ ảnh cũ.');
+    $('st-capnhat').textContent = '';
+    $('boxList').hidden = true;
+    $('boxEdit').hidden = false;
+    window.scrollTo(0, 0);
+  }
+ 
+  function quayLai() {
+    $('boxEdit').hidden = true;
+    $('boxList').hidden = false;
+    veDanhSach();
+  }
+ 
+  async function capNhat() {
+    const f = docForm('cn');
+    if (coLoiBatBuoc(f)) {
+      $('st-capnhat').textContent = 'Vui lòng nhập đủ các ô có dấu *.';
+      $('st-capnhat').className = 'status bad';
+      return;
+    }
+    $('btnCapNhat').disabled = true;
+    $('st-capnhat').textContent = 'Đang cập nhật...';
+    $('st-capnhat').className = 'status';
+    try {
+      const kq = await goiApi('updateStudent', {
+        pw: adminPw, maHV: maHVDangSua, form: f,
+        lich: ST.cn.chon, image: ST.cn.anh, descriptor: ST.cn.desc
+      });
+      if (!kq.ok) {
+        $('st-capnhat').textContent = kq.message;
+        $('st-capnhat').className = 'status bad';
+        return;
+      }
+      $('st-capnhat').textContent = 'Đã cập nhật thông tin: ' + kq.hoTen + '.';
+      $('st-capnhat').className = 'status ok';
+      roomCache = null;
+      taiDanhSach().catch(err => console.error(err));
+      taiDanhSachQuanLy().catch(err => console.error(err));
+    } catch (err) {
+      $('st-capnhat').textContent = 'Lỗi kết nối: ' + err.message;
+      $('st-capnhat').className = 'status bad';
+    } finally {
+      $('btnCapNhat').disabled = false;
+    }
+  }
 </script>
 </body>
 </html>
