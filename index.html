@@ -1,467 +1,58 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xem thử - Đăng ký và cập nhật học viên</title>
-<style>
-  [hidden] { display:none !important; }
-  :root { --rose:#e11d74; --rose-soft:#fde7f1; --ink:#2b1d26; --muted:#7a6470; --line:#e5c9d6; --orange:#f97316; --blue:#60a5fa; --bad:#dc2626; color-scheme: light; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#f3e6ec; color:var(--ink); }
-  .phone { max-width:420px; margin:0 auto; background:#fff7fa; min-height:100vh; padding-bottom:24px; }
-  header { background:var(--rose); color:#fff; padding:14px 16px; text-align:center; }
-  header h1 { margin:0; font-size:19px; }
-  .tabs { display:flex; background:#fff; position:sticky; top:0; z-index:5; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  .tab { flex:1; padding:13px 6px; border:0; background:none; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; }
-  .tab.active { color:var(--rose); border-bottom:3px solid var(--rose); }
-  .note { margin:10px 12px 0; padding:10px 12px; background:#fef3c7; color:#78350f; border-radius:10px; font-size:13px; line-height:1.5; }
-  .card { background:#fff; border-radius:16px; padding:14px; box-shadow:0 2px 8px rgba(0,0,0,.06); margin:12px; }
-  h3 { margin:0 0 10px; font-size:15px; }
- 
-  .cam { width:100%; aspect-ratio:3/4; background:#111; border-radius:14px; display:flex; align-items:center; justify-content:center; color:#bbb; font-size:14px; }
-  .icons { display:flex; gap:10px; justify-content:center; margin-top:12px; }
-  .icon-btn { flex:1; height:56px; max-width:110px; border-radius:14px; border:2px solid var(--rose); background:#fff; color:var(--rose); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; font-weight:700; padding:0 4px; text-align:center; }
-  .icon-btn svg { width:28px; height:28px; }
-  .icon-btn.primary { background:var(--rose); color:#fff; }
-  .icon-btn.on { background:var(--rose-soft); }
-  .icon-btn input { display:none; }
-  .status { font-size:13px; color:var(--muted); text-align:center; margin:10px 0 0; line-height:1.5; min-height:20px; }
- 
-  label.lbl { display:block; font-size:14px; color:var(--muted); margin-bottom:10px; }
-  input.txt, select.txt { display:block; width:100%; margin-top:4px; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
-  .btn { display:block; width:100%; padding:14px; border:0; border-radius:12px; background:var(--rose); color:#fff; font-size:16px; font-weight:700; cursor:pointer; margin-top:8px; }
-  .btn.ghost { background:#fff; color:var(--rose); border:2px solid var(--rose); }
-  .hint { font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.5; }
-  .err { color:var(--bad); font-size:14px; margin:8px 0 0; }
- 
-  .days { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-bottom:12px; }
-  .day { padding:10px 0; text-align:center; border:1px solid var(--line); border-radius:10px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; background:#fff; user-select:none; }
-  .day.on { background:var(--rose-soft); border-color:var(--rose); color:var(--rose); }
-  .slot-row { display:grid; grid-template-columns:40px 1fr 16px 1fr; gap:6px; align-items:center; margin-bottom:8px; }
-  .slot-row b { font-size:14px; color:var(--rose); }
-  .slot-row select { padding:10px; font-size:15px; border:1px solid var(--line); border-radius:10px; }
- 
-  /* Danh sách học viên */
-  .search { margin-bottom:10px; }
-  .hv { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #f1e3ea; border-radius:12px; margin-bottom:8px; cursor:pointer; background:#fff; }
-  .hv:active { background:var(--rose-soft); }
-  .avatar { width:42px; height:42px; border-radius:50%; background:var(--rose-soft); color:var(--rose); display:flex; align-items:center; justify-content:center; font-weight:700; flex:0 0 42px; }
-  .hv .t1 { font-weight:700; font-size:15px; }
-  .hv .t2 { font-size:12px; color:var(--muted); line-height:1.4; }
-  .photo { width:110px; height:110px; border-radius:50%; object-fit:cover; background:var(--rose-soft); color:var(--rose); display:flex; align-items:center; justify-content:center; font-size:34px; font-weight:700; margin:0 auto 6px; }
-  .row2 { display:flex; gap:8px; }
-  .row2 .btn { margin-top:8px; }
- 
-  /* Modal phòng học */
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:flex-end; justify-content:center; z-index:10; }
-  .modal.show { display:flex; }
-  .sheet { background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:14px; max-height:90vh; overflow:auto; }
-  .sheet-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
-  .close { border:0; background:none; font-size:26px; color:var(--muted); cursor:pointer; }
-  .legend { display:flex; gap:10px; font-size:12px; color:var(--muted); margin-bottom:8px; flex-wrap:wrap; }
-  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:4px; vertical-align:-2px; border:1px solid var(--line); }
-  .lg-0::before { background:#fff; }
-  .lg-2::before { background:var(--blue); border-color:var(--blue); }
-  .lg-3::before { background:var(--orange); border-color:var(--orange); }
-  .lg-mine::before { background:#fff; border:2px solid var(--rose); }
-  .grid-wrap { overflow:auto; border:1px solid var(--line); border-radius:10px; }
-  table { border-collapse:separate; border-spacing:0; font-size:11px; }
-  th, td { border-right:1px solid #f1e3ea; border-bottom:1px solid #f1e3ea; }
-  th.dayh { position:sticky; left:0; background:#fff; z-index:2; padding:6px 8px; font-size:12px; color:var(--rose); min-width:44px; }
-  th.timeh { position:sticky; top:0; background:#fff; z-index:1; font-weight:500; color:var(--muted); padding:4px 0; width:28px; height:50px; writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; }
-  td { width:28px; height:36px; background:#fff; cursor:pointer; }
-  td.c2 { background:var(--blue); }
-  td.c3 { background:var(--orange); }
-  td.mine { box-shadow: inset 0 0 0 2px var(--rose); }
-  td.endc { cursor:default; background:#fafafa; }
-  .detail { margin-top:10px; background:#fdf6f9; border-radius:10px; padding:10px; font-size:14px; line-height:1.6; min-height:44px; }
-  .detail b { color:var(--rose); }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nút tròn đổi màu</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+    }
+
+    .nut-tron {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: none;
+      background-color: #3498db;
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.3s ease, transform 0.1s ease;
+    }
+
+    .nut-tron:hover {
+      transform: scale(1.05);
+    }
+
+    .nut-tron:active {
+      transform: scale(0.95);
+    }
+
+    .nut-tron.mau-do {
+      background-color: #e74c3c;
+    }
+  </style>
 </head>
 <body>
-<div class="phone">
-  <header><h1>Lớp nhạc Rosa</h1></header>
-  <nav class="tabs">
-    <button class="tab active" id="tab-dd" onclick="chonTab('dd')">Điểm danh</button>
-    <button class="tab" id="tab-dk" onclick="chonTab('dk')">Đăng ký học viên</button>
-    <button class="tab" id="tab-cn" onclick="chonTab('cn')">Cập nhật thông tin</button>
-  </nav>
-  <div class="note">Bản xem thử, dữ liệu mẫu, chưa kết nối Google Sheet.</div>
- 
-  <!-- ================= ĐIỂM DANH ================= -->
-  <section id="pDD">
-    <div class="card">
-      <h3>Nhận diện và điểm danh</h3>
-      <div class="cam" id="cam-dd">Camera chưa bật</div>
-      <button class="btn ghost" onclick="bamCameraDD()">Camera ON</button>
-      <div id="tenNhan" style="text-align:center;font-size:26px;font-weight:800;color:var(--rose);min-height:36px;margin-top:10px"></div>
-      <p class="status" id="st-dd">Bật Camera ON, đưa khuôn mặt vào khung. Hệ thống sẽ tự chào và ghi điểm danh.</p>
-      <p class="hint" id="loa"></p>
-      <button class="btn" onclick="moPhongNhanDien()">Mô phỏng nhận diện một học viên</button>
-      <p class="hint">Nút này chỉ dùng trong bản xem thử để thấy kết quả. Bản thật sẽ tự nhận diện bằng camera.</p>
-    </div>
-    <div class="card">
-      <h3>Điểm danh trong phiên này</h3>
-      <ul id="nhatKyDD" style="list-style:none;padding:0;margin:0;max-height:240px;overflow:auto"></ul>
-    </div>
-  </section>
- 
-  <!-- ================= ĐĂNG KÝ ================= -->
-  <section id="pDK" hidden>
-    <div class="card">
-      <h3>1. Ảnh khuôn mặt học viên</h3>
-      <div class="cam" id="cam-dk">Camera chưa bật</div>
-      <div class="icons">
-        <button class="icon-btn" onclick="bamCamera('dk')">Camera ON</button>
-        <button class="icon-btn primary" onclick="bamChup('dk')" title="Chụp ảnh" aria-label="Chụp ảnh">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        </button>
-        <label class="icon-btn" title="Chọn ảnh có sẵn từ máy" aria-label="Chọn ảnh có sẵn từ máy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-          <input type="file" accept="image/*">
-        </label>
-      </div>
-      <p class="status" id="st-dk">Bật Camera ON, đưa khuôn mặt vào giữa khung, bấm nút chụp.</p>
-    </div>
- 
-    <div class="card">
-      <h3>2. Thông tin học viên</h3>
-      <label class="lbl">Họ và tên *<input class="txt" placeholder="Nguyễn Văn A"></label>
-      <label class="lbl">Năm sinh * (4 chữ số)<input class="txt" placeholder="2015" maxlength="4"></label>
-      <label class="lbl">Số điện thoại *<input class="txt" placeholder="09xxxxxxxx"></label>
-      <label class="lbl">Địa chỉ<input class="txt" placeholder="Số nhà, đường, quận"></label>
-      <label class="lbl">Khóa học *
-        <select class="txt" id="khoa-dk" onchange="khiDoiKhoa('dk')"></select>
-      </label>
-      <label class="lbl" id="khacWrap-dk" hidden>Nhập tên lớp khác *<input class="txt" placeholder="Nhập tên lớp"></label>
- 
-      <div class="lbl" style="margin-bottom:6px">Lịch học trong tuần *</div>
-      <div class="days" id="days-dk"></div>
-      <div id="slots-dk"></div>
-      <p class="hint">Chọn ngày, rồi chọn giờ bắt đầu và giờ kết thúc (khung 30 phút, từ 8:00 đến 20:00).</p>
-      <button class="btn ghost" onclick="moKiemTra('dk')">Kiểm tra phòng học</button>
- 
-      <label class="lbl" style="margin-top:14px">Email phụ huynh<input class="txt" type="email" placeholder="phuhuynh@gmail.com"></label>
-      <button class="btn">Đăng ký học viên</button>
-      <p class="hint">Có thể đăng ký trước và gửi ảnh khuôn mặt sau, trong mục Cập nhật thông tin.</p>
-    </div>
-  </section>
- 
-  <!-- ================= CẬP NHẬT ================= -->
-  <section id="pCN" hidden>
-    <!-- Đăng nhập -->
-    <div class="card" id="boxLogin">
-      <h3>Đăng nhập quản lý</h3>
-      <label class="lbl">Mật khẩu<input class="txt" type="password" id="pw" placeholder="Nhập mật khẩu"></label>
-      <button class="btn" onclick="dangNhap()">Đăng nhập</button>
-      <p class="err" id="loiDN" hidden>Mật khẩu không đúng.</p>
-    </div>
- 
-    <!-- Danh sách -->
-    <div class="card" id="boxList" hidden>
-      <h3>Danh sách học viên</h3>
-      <input class="txt search" id="timKiem" placeholder="Tìm theo tên hoặc khóa học" oninput="veDanhSach()">
-      <div id="dsHV"></div>
-    </div>
- 
-    <!-- Chỉnh sửa -->
-    <div id="boxEdit" hidden>
-      <div class="card">
-        <div class="row2"><button class="btn ghost" style="margin-top:0" onclick="quayLai()">&larr; Danh sách</button></div>
-        <h3 style="margin-top:12px">1. Ảnh khuôn mặt</h3>
-        <div class="photo" id="anhHienTai">NA</div>
-        <div class="icons">
-          <button class="icon-btn" onclick="bamCamera('cn')">Camera ON</button>
-          <button class="icon-btn primary" onclick="bamChup('cn')" title="Chụp ảnh mới" aria-label="Chụp ảnh mới">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          </button>
-          <label class="icon-btn" title="Chọn ảnh từ máy" aria-label="Chọn ảnh từ máy">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            <input type="file" accept="image/*">
-          </label>
-        </div>
-        <div class="cam" id="cam-cn" hidden style="margin-top:10px">Camera sẽ hiện ở đây</div>
-        <p class="status" id="st-cn"></p>
-      </div>
- 
-      <div class="card">
-        <h3>2. Thông tin học viên</h3>
-        <label class="lbl">Họ và tên *<input class="txt" id="e-ten"></label>
-        <label class="lbl">Năm sinh *<input class="txt" id="e-namSinh" maxlength="4"></label>
-        <label class="lbl">Số điện thoại *<input class="txt" id="e-sdt"></label>
-        <label class="lbl">Địa chỉ<input class="txt" id="e-diaChi"></label>
-        <label class="lbl">Khóa học *<select class="txt" id="khoa-cn" onchange="khiDoiKhoa('cn')"></select></label>
-        <label class="lbl" id="khacWrap-cn" hidden>Nhập tên lớp khác *<input class="txt" id="e-khacTen"></label>
- 
-        <div class="lbl" style="margin-bottom:6px">Lịch học trong tuần *</div>
-        <div class="days" id="days-cn"></div>
-        <div id="slots-cn"></div>
-        <button class="btn ghost" onclick="moKiemTra('cn')">Kiểm tra phòng học</button>
- 
-        <label class="lbl" style="margin-top:14px">Email phụ huynh<input class="txt" id="e-email" type="email"></label>
-        <button class="btn" onclick="capNhat()">Cập nhật thông tin</button>
-        <p class="status" id="st-capnhat"></p>
-      </div>
-    </div>
-  </section>
-</div>
- 
-<!-- ===== MODAL KIỂM TRA PHÒNG HỌC ===== -->
-<div class="modal" id="modal" onclick="if(event.target===this) dongKiemTra()">
-  <div class="sheet">
-    <div class="sheet-head">
-      <h3 style="margin:0">Lịch phòng học trong tuần</h3>
-      <button class="close" onclick="dongKiemTra()" aria-label="Đóng">&times;</button>
-    </div>
-    <div class="legend">
-      <span class="lg-0">Trống</span>
-      <span class="lg-2">1 - 2 học viên</span>
-      <span class="lg-3">Từ 3 học viên</span>
-      <span class="lg-mine">Khung bạn chọn</span>
-    </div>
-    <div class="grid-wrap"><table id="bang"></table></div>
-    <div class="detail" id="chiTiet">Bấm vào một ô để xem tên học viên đã đăng ký khung giờ đó.</div>
-    <p class="hint">Cuộn ngang để xem đủ khung giờ.</p>
-  </div>
-</div>
- 
-<script>
-  // ================= DỮ LIỆU MẪU =================
-  const NGAYS = ['T2','T3','T4','T5','T6','T7','CN'];
-  const MOC = [];                                  // 8:00 .. 20:00, mỗi 30 phút (25 mốc)
-  for (let m = 480; m <= 1200; m += 30) MOC.push(m);
-  const O_TRONG = MOC.slice(0, -1);                // 24 ô: 8:00 .. 19:30
-  const KHOA = [
-    ['Piano', ['Piano Căn Bản 1','Piano Căn Bản 2','Piano Nâng Cao 1','Piano Nâng Cao 2']],
-    ['Organ', ['Organ Căn Bản 1','Organ Căn Bản 2']]
-  ];
-  const PW = '12345678';
- 
-  const HOC_VIEN = [
-    { ten:'Nguyễn Minh Anh', namSinh:'2015', sdt:'0901234567', diaChi:'Quận 1', khoa:'Piano Căn Bản 1', email:'ph.anh@gmail.com', lich:{T2:['09:00','10:30']} },
-    { ten:'Trần Gia Bảo',    namSinh:'2014', sdt:'0912345678', diaChi:'Quận 3', khoa:'Piano Nâng Cao 1', email:'', lich:{T2:['09:00','10:30'], T4:['18:00','19:30']} },
-    { ten:'Lê Thu Hà',       namSinh:'2016', sdt:'0923456789', diaChi:'Thủ Đức', khoa:'Organ Căn Bản 1', email:'', lich:{T2:['09:00','10:00']} },
-    { ten:'Phạm Quốc Huy',   namSinh:'2013', sdt:'0934567890', diaChi:'Bình Thạnh', khoa:'Piano Căn Bản 2', email:'', lich:{T4:['18:00','19:30']} },
-    { ten:'Võ Ngọc Lan',     namSinh:'2015', sdt:'0945678901', diaChi:'Quận 7', khoa:'Piano Căn Bản 1', email:'', lich:{T4:['18:00','19:30']} },
-    { ten:'Đặng Minh Khoa',  namSinh:'2012', sdt:'0956789012', diaChi:'Gò Vấp', khoa:'Organ Căn Bản 2', email:'', lich:{T6:['08:00','09:00']} },
-    { ten:'Hoàng Yến Nhi',   namSinh:'2017', sdt:'0967890123', diaChi:'Quận 10', khoa:'Piano Căn Bản 1', email:'', lich:{T6:['08:00','08:30'], T7:['17:00','18:00']} },
-    { ten:'Bùi Đức Long',    namSinh:'2014', sdt:'0978901234', diaChi:'Tân Bình', khoa:'Lớp khác', email:'', lich:{T7:['17:00','18:00'], CN:['09:00','09:30']} },
-    { ten:'Ngô Thanh Tâm',   namSinh:'2015', sdt:'0989012345', diaChi:'Quận 5', khoa:'Piano Nâng Cao 2', email:'', lich:{T5:['10:00','11:00']} }
-  ];
- 
-  // Trạng thái lịch chọn của 2 form: chon = {T2:{bd,kt}}
-  const S = { dk:{ chon:{} }, cn:{ chon:{} } };
-  let dangSua = null;      // id học viên đang sửa
-  let formMoModal = 'dk';
- 
-  // ================= TIỆN ÍCH =================
-  const $ = id => document.getElementById(id);
-  const gio = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
-  const phut = s => { const [h,m] = s.split(':').map(Number); return h*60+m; };
- 
-  function tuyChonKhoa(sel) {
-    let h = '<option value="">-- Chọn khóa học --</option>';
-    KHOA.forEach(([nhom, ds]) => {
-      h += `<optgroup label="${nhom}">` + ds.map(x => `<option ${x===sel?'selected':''}>${x}</option>`).join('') + '</optgroup>';
-    });
-    h += `<option value="__khac" ${sel==='Lớp khác'?'selected':''}>Lớp khác</option>`;
-    return h;
-  }
- 
-  function khiDoiKhoa(k) {
-    const v = $('khoa-'+k).value;
-    $('khacWrap-'+k).hidden = v !== '__khac';
-  }
- 
-  function chonTab(t) {
-    const trang = { dd:'pDD', dk:'pDK', cn:'pCN' };
-    Object.keys(trang).forEach(x => {
-      $(trang[x]).hidden = x !== t;
-      $('tab-' + x).classList.toggle('active', x === t);
-    });
-  }
- 
-  // ================= LỊCH HỌC (dùng chung cho 2 form) =================
-  function veNgay(k) {
-    $('days-'+k).innerHTML = NGAYS.map(d =>
-      `<div class="day ${S[k].chon[d] ? 'on' : ''}" onclick="bamNgay('${k}','${d}')">${d}</div>`).join('');
-  }
-  function bamNgay(k, d) {
-    if (S[k].chon[d]) delete S[k].chon[d];
-    else S[k].chon[d] = { bd:'09:00', kt:'10:00' };
-    veNgay(k); veKhungGio(k);
-  }
-  function veKhungGio(k) {
-    const ds = NGAYS.filter(d => S[k].chon[d]);
-    $('slots-'+k).innerHTML = ds.map(d => {
-      const c = S[k].chon[d];
-      const opBd = O_TRONG.map(m => `<option value="${gio(m)}" ${gio(m)===c.bd?'selected':''}>${gio(m)}</option>`).join('');
-      const opKt = MOC.slice(1).map(m => `<option value="${gio(m)}" ${gio(m)===c.kt?'selected':''}>${gio(m)}</option>`).join('');
-      return `<div class="slot-row"><b>${d}</b>
-        <select onchange="doiGio('${k}','${d}','bd',this.value)">${opBd}</select><span>–</span>
-        <select onchange="doiGio('${k}','${d}','kt',this.value)">${opKt}</select></div>`;
-    }).join('');
-  }
-  function doiGio(k, d, loai, v) { S[k].chon[d][loai] = v; }
-  function khoiTaoLich(k, lich) {
-    S[k].chon = {};
-    Object.keys(lich || {}).forEach(d => { S[k].chon[d] = { bd: lich[d][0], kt: lich[d][1] }; });
-    veNgay(k); veKhungGio(k);
-  }
- 
-  // Số học viên và tên tại một ô (ngày d, mốc m)
-  function hocVienTai(d, m) {
-    return HOC_VIEN.filter(hv => hv.lich[d] && phut(hv.lich[d][0]) <= m && m < phut(hv.lich[d][1]));
-  }
- 
-  // ================= KIỂM TRA PHÒNG HỌC =================
-  function moKiemTra(k) {
-    formMoModal = k;
-    const mine = S[k].chon;
-    let h = '<thead><tr><th class="dayh"></th>';
-    O_TRONG.forEach(m => { h += `<th class="timeh">${gio(m)}</th>`; });
-    h += '<th class="timeh">20:00</th></tr></thead><tbody>';
-    NGAYS.forEach(d => {
-      h += `<tr><th class="dayh">${d}</th>`;
-      O_TRONG.forEach(m => {
-        const n = hocVienTai(d, m).length;
-        const cls = n >= 3 ? 'c3' : (n >= 1 ? 'c2' : '');
-        const isMine = mine[d] && m >= phut(mine[d].bd) && m < phut(mine[d].kt);
-        h += `<td class="${cls} ${isMine ? 'mine' : ''}" onclick="xemO('${d}',${m})" title="${d} ${gio(m)}"></td>`;
-      });
-      h += '<td class="endc"></td></tr>';
-    });
-    h += '</tbody>';
-    $('bang').innerHTML = h;
-    $('chiTiet').innerHTML = 'Bấm vào một ô để xem tên học viên đã đăng ký khung giờ đó.';
-    $('modal').classList.add('show');
-  }
-  function xemO(d, m) {
-    const ds = hocVienTai(d, m);
-    const khung = `${d} ${gio(m)} - ${gio(m+30)}`;
-    if (!ds.length) { $('chiTiet').innerHTML = `<b>${khung}</b><br>Chưa có học viên đăng ký.`; return; }
-    $('chiTiet').innerHTML = `<b>${khung}</b> (${ds.length} học viên)<br>` + ds.map(x => '• ' + x.ten + ' - ' + x.khoa).join('<br>');
-  }
-  function dongKiemTra() { $('modal').classList.remove('show'); }
- 
-  // ================= CAMERA / CHỤP (minh họa) =================
-  function bamCamera(k) {
-    const cam = $('cam-' + k);
-    cam.hidden = false;
-    cam.textContent = '(Camera đang bật ở đây)';
-    $('st-'+k).textContent = 'Camera đã bật. Đưa khuôn mặt vào giữa khung rồi bấm nút chụp.';
-  }
-  function bamChup(k) {
-    $('st-'+k).textContent = 'Đã chụp ảnh khuôn mặt (minh họa).';
-  }
- 
-  // ================= ĐĂNG KÝ KHỞI TẠO =================
-  $('khoa-dk').innerHTML = tuyChonKhoa('');
-  khoiTaoLich('dk', {});
- 
-  // ================= CẬP NHẬT: ĐĂNG NHẬP & DANH SÁCH =================
-  function dangNhap() {
-    if ($('pw').value === PW) {
-      $('loiDN').hidden = true;
-      $('boxLogin').hidden = true;
-      $('boxList').hidden = false;
-      veDanhSach();
-    } else {
-      $('loiDN').hidden = false;
-    }
-  }
- 
-  function lichText(lich) {
-    return Object.keys(lich).map(d => `${d} ${lich[d][0]}-${lich[d][1]}`).join(', ');
-  }
- 
-  function veDanhSach() {
-    const q = $('timKiem').value.trim().toLowerCase();
-    const ds = HOC_VIEN.map((hv, i) => ({ hv, i })).filter(({hv}) =>
-      !q || hv.ten.toLowerCase().includes(q) || hv.khoa.toLowerCase().includes(q));
-    $('dsHV').innerHTML = ds.map(({hv, i}) => `
-      <div class="hv" onclick="moSua(${i})">
-        <div class="avatar">${hv.ten.split(' ').slice(-1)[0][0]}</div>
-        <div>
-          <div class="t1">${hv.ten} <span style="font-weight:400;color:var(--muted)">(${hv.namSinh})</span></div>
-          <div class="t2">${hv.khoa}<br>${lichText(hv.lich)}</div>
-        </div>
-      </div>`).join('') || '<p class="hint">Không tìm thấy học viên.</p>';
-  }
- 
-  function moSua(i) {
-    const hv = HOC_VIEN[i];
-    dangSua = i;
-    $('e-ten').value = hv.ten;
-    $('e-namSinh').value = hv.namSinh;
-    $('e-sdt').value = hv.sdt;
-    $('e-diaChi').value = hv.diaChi;
-    $('e-email').value = hv.email;
-    $('anhHienTai').textContent = hv.ten.split(' ').slice(-1)[0][0];
-    $('khoa-cn').innerHTML = tuyChonKhoa(hv.khoa);
-    $('khacWrap-cn').hidden = hv.khoa !== 'Lớp khác';
-    $('e-khacTen').value = hv.khoa === 'Lớp khác' ? '' : '';
-    khoiTaoLich('cn', hv.lich);
-    $('st-cn').textContent = '';
-    $('cam-cn').hidden = true;
-    $('boxList').hidden = true;
-    $('boxEdit').hidden = false;
-    $('st-capnhat').textContent = '';
-  }
- 
-  function quayLai() {
-    $('boxEdit').hidden = true;
-    $('boxList').hidden = false;
-    veDanhSach();
-  }
- 
-  function capNhat() {
-    const ten = $('e-ten').value.trim();
-    if (!ten || !$('e-namSinh').value.trim() || !$('e-sdt').value.trim()) {
-      $('st-capnhat').textContent = 'Vui lòng nhập đủ họ tên, năm sinh và số điện thoại.';
-      return;
-    }
-    $('st-capnhat').textContent = 'Đã cập nhật thông tin cho ' + ten + ' (minh họa, chưa lưu thật).';
-  }
- 
-  // ================= ĐIỂM DANH (minh họa) =================
-  const daDiemDanh = {};   // học viên đã điểm danh trong phiên
-  const soBuoi = {};       // số buổi mô phỏng của từng học viên
-  let luotMoPhong = 0;
- 
-  function setDD(msg, type) {
-    const el = $('st-dd');
-    el.textContent = msg;
-    el.style.color = type === 'ok' ? '#15803d' : type === 'warn' ? '#b45309' : '';
-  }
- 
-  function bamCameraDD() {
-    $('cam-dd').hidden = false;
-    $('cam-dd').textContent = '(Camera đang bật ở đây)';
-    setDD('Camera đã bật. Đưa khuôn mặt học viên vào giữa khung.');
-  }
- 
-  function moPhongNhanDien() {
-    const i = luotMoPhong % HOC_VIEN.length;
-    luotMoPhong++;
-    const hv = HOC_VIEN[i];
-    $('tenNhan').textContent = hv.ten;
-    $('loa').textContent = 'Loa: "Chào mừng ' + hv.ten + ' tới lớp nhạc Rosa"';
-    if (daDiemDanh[i]) {
-      setDD(hv.ten + ' đã được điểm danh hôm nay.', 'warn');
-      return;
-    }
-    daDiemDanh[i] = true;
-    soBuoi[i] = (soBuoi[i] === undefined ? 2 : soBuoi[i]) + 1;
-    let msg = 'Đã điểm danh: ' + hv.ten + ' (buổi ' + soBuoi[i] + '/8)';
-    if (soBuoi[i] >= 8) msg += '. Đủ 8 buổi: đã gửi email yêu cầu đóng học phí (minh họa).';
-    setDD(msg, 'ok');
-    const li = document.createElement('li');
-    li.style.cssText = 'padding:8px 0;border-bottom:1px solid #f3e3ea;font-size:14px';
-    li.textContent = new Date().toLocaleTimeString('vi-VN') + ' - ' + hv.ten + ' (buổi ' + soBuoi[i] + '/8)';
-    $('nhatKyDD').prepend(li);
-  }
-</script>
+
+  <button class="nut-tron" id="nutTron">Nhấn tôi</button>
+
+  <script>
+    const nut = document.getElementById("nutTron");
+
+    nut.addEventListener("click", function () {
+      nut.classList.toggle("mau-do");
+    });
+  </script>
+
 </body>
 </html>
